@@ -1,4 +1,5 @@
 const UserModel = require("../models/user.model.js");
+const BlacklistModel = require("../models/blacklist.model.js");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const cookie = require("cookie-parser");
@@ -89,4 +90,33 @@ async function loginController(req, res) {
     user,
   });
 }
-module.exports = { registerController, loginController };
+
+/**
+ * @Name logoutController
+ * @description it take token from user and blacklist it then clear from cookies
+ */
+async function logoutController(req, res) {
+  const token = req.cookies.token;
+  const blacklistToken = await BlacklistModel.create({
+    token: token,
+  });
+  res.clearCookie("token");
+
+  res.status(200).json({
+    message: "logout sucessfully",
+  });
+}
+
+/**
+ * @Name getMeController
+ * @description its take token and authorized user
+ */
+
+async function getMeController(req, res) {
+  const user = await UserModel.findById(req.user.id);
+  return res.status(200).json({
+    message:"user details fetched sucessfully",
+    user
+  })
+}
+module.exports = { registerController, loginController, logoutController,getMeController };
