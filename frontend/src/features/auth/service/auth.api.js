@@ -20,7 +20,7 @@ export const register = async ({ username, email, password }) => {
 
 export const login = async ({ email, password }) => {
   try {
-    const response = api.post("/login", {
+    const response =await  api.post("/login", {
       email,
       password,
     });
@@ -42,7 +42,7 @@ export const logout = async () => {
 export const getMe = async () => {
   try {
     const response = await api.get("/getMe");
-    return response.config.data;
+    return response.data;
   } catch (err) {
     console.log(err);
   }
