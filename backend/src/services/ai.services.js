@@ -1,6 +1,6 @@
 const { GoogleGenAI } = require("@google/genai");
 const z = require("zod");
-const ai = new GoogleGenAI({
+const client = new GoogleGenAI({
   apiKey: process.env.GOOGLE_GENAI_API_KEY,
 });
 
@@ -101,7 +101,7 @@ const resumereportSchema = {
     "skillGap",
   ],
 };
-
+const resumereportZodSchema=z.fromJSONSchema(resumereportSchema)
 async function genarateInterviewReport({
   resume,
   selfDescription,
@@ -112,18 +112,32 @@ async function genarateInterviewReport({
                 selfdescription${selfDescription}
                 job description:${jobDescription}
 `;
-  const response = await ai.models.generateContent({
-    model: "gemini-3.5-flash",
-    contents: prompt,
-    config: {
-      responseMimeType: "application/json",
-      responseSchema: resumereportSchema,
-    },
-  });
-  console.log(response.text);
+  // const response = await ai.models.generateContent({
+  //   model: "gemini-3.5-flash",
+  //   contents: prompt,
+  //   config: {
+  //     responseMimeType: "application/json",
+  //     responseSchema: resumereportSchema,
+  //   },
+  // });
+  // console.log(response.text);
 
-  const report = JSON.parse(response.text);
+  // const report = JSON.parse(response.text);
 
-  console.log(report);
+  // console.log(report);
+  const interaction = await client.interactions.create({
+    model:"gemini-3.6-flash",
+    input:prompt,
+    response_format: {
+    type: 'text',
+    mime_type: 'application/json',
+    schema: resumereportSchema
+  },
+  })
+
+  const report = resumereportZodSchema.parse(JSON.parse(interaction.output_text));
+  return report
+// console.log(recipe);
+
 }
 module.exports = genarateInterviewReport;

@@ -50,8 +50,8 @@ Requirements:
 - Basic understanding of system design is a plus.
 `;
 
-module.exports={
-    resume,
-    jobDescription,
-    selfDescription
-}
+module.exports = {
+  resume,
+  jobDescription,
+  selfDescription,
+};
